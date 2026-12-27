@@ -30,7 +30,7 @@ function abrirApp(auth, fs, user) {
       if (pronto && !s.docChanges().length) return;
       if (!pronto && !s.docs.length && s.metadata.fromCache && navigator.onLine) return;
       pronto = true; clearTimeout(demora);
-      const d = Object.fromEntries(s.docs.map(x => [x.id, x.data()])), r = { ajustes: d.ajustes || {}, ligacoes: d.ligacoes || {} };
+      const d = Object.fromEntries(s.docs.map(x => [x.id, x.data()])), r = { ajustes: d.ajustes || {}, ligacoes: d.ligacoes || {}, perfil: d.perfil || {} };
       for (const n of ['catalogo', 'libib']) { const p = Object.keys(d).filter(k => k.startsWith(n + '-')).map(k => d[k]).sort((a, b) => a.i - b.i); qtd[n] = p.length; if (p.length && p.length === p[0].n) { try { r[n] = JSON.parse(p.map(x => x.j).join('')); r[n + 'Em'] = p[0].em; } catch {} } }
       ok(r);
     }, e => { clearTimeout(demora); erro(e); }); },
@@ -41,7 +41,7 @@ function abrirApp(auth, fs, user) {
     podeInstalar: () => !!instalar, instalar: async () => { const i = instalar; instalar = null; await i?.prompt(); },
   };
   document.body.classList.remove('fora'); ent.remove();
-  const s = document.createElement('script'); s.src = 'app.js?v=3'; document.body.append(s);
+  const s = document.createElement('script'); s.src = 'app.js?v=4'; document.body.append(s);
 }
 firebase.initializeApp(window.CONFIG);
 const auth = firebase.auth(), fs = firebase.firestore(); auth.languageCode = 'pt-BR'; let aberto = false;
