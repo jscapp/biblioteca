@@ -1,0 +1,44 @@
+// Login (o mesmo do Finanças de J) e gravação na nuvem. O catálogo fica em usuarios/<você>/biblioteca.
+{
+const ent = document.querySelector('#entrada');
+const ERROS = { 'auth/invalid-credential': 'E-mail ou senha errados.', 'auth/wrong-password': 'E-mail ou senha errados.', 'auth/user-not-found': 'E-mail ou senha errados.', 'auth/invalid-email': 'Confira o e-mail.', 'auth/too-many-requests': 'Muitas tentativas. Espere alguns minutos.', 'auth/network-request-failed': 'Sem internet. Conecte e tente de novo.' };
+let instalar = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); instalar = e; });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+function telaEntrar(auth, senha = false) {
+  ent.innerHTML = `<h1>Minha biblioteca</h1><p class="mut">${senha ? 'Coloque seu e-mail para receber o link de uma senha nova.' : 'Entre com o mesmo e-mail e senha do Finanças de J.'}</p><form><label>E-mail<input name="email" type="email" autocomplete="username" required></label>${senha ? '' : '<label>Senha<input name="senha" type="password" autocomplete="current-password" required></label>'}<p class="erro" role="alert"></p><button class="b p larg">${senha ? 'Receber link' : 'Entrar'}</button></form><button type="button" class="link">${senha ? 'Voltar para entrar' : 'Esqueci a senha'}</button>`;
+  ent.querySelector('.link').onclick = () => telaEntrar(auth, !senha);
+  const f = ent.querySelector('form'), er = f.querySelector('.erro'), bt = f.querySelector('button');
+  f.onsubmit = async e => {
+    e.preventDefault(); er.textContent = ''; bt.disabled = true;
+    try { if (senha) { await auth.sendPasswordResetEmail(f.email.value.trim()); er.textContent = 'Se este e-mail tiver conta, o link chega em instantes. Olhe também o spam.'; } else await auth.signInWithEmailAndPassword(f.email.value.trim(), f.senha.value); }
+    catch (x) { er.textContent = ERROS[x.code] || 'Não deu para entrar. Tente de novo.'; }
+    bt.disabled = false;
+  };
+}
+function abrirApp(auth, fs, user) {
+  const cx = fs.collection('usuarios').doc(user.uid).collection('biblioteca'), apaga = firebase.firestore.FieldValue.delete();
+  // sem internet, a gravação fica guardada no aparelho e sobe depois
+  const espera = p => { let e; p.catch(x => { e = x; }); return Promise.race([p, new Promise((ok, no) => setTimeout(() => e ? no(e) : ok(), navigator.onLine ? 6000 : 300))]); };
+  const T = 200000; let qtd = {};
+  window.Nuvem = {
+    email: user.email, apaga,
+    ouvir(ok, erro) { cx.onSnapshot(s => {
+      const d = Object.fromEntries(s.docs.map(x => [x.id, x.data()])), r = { ajustes: d.ajustes || {}, ligacoes: d.ligacoes || {} };
+      for (const n of ['catalogo', 'libib']) { const p = Object.keys(d).filter(k => k.startsWith(n + '-')).map(k => d[k]).sort((a, b) => a.i - b.i); qtd[n] = p.length; if (p.length && p.length === p[0].n) { try { r[n] = JSON.parse(p.map(x => x.j).join('')); r[n + 'Em'] = p[0].em; } catch {} } }
+      ok(r, s.metadata.fromCache);
+    }, erro); },
+    // Um documento guarda até 1 MB, por isso a lista vai em pedaços, todos gravados juntos.
+    guardar(nome, obj) { const j = JSON.stringify(obj), n = Math.ceil(j.length / T), b = fs.batch(), em = new Date().toISOString(); for (let i = 0; i < n; i++) b.set(cx.doc(`${nome}-${i}`), { i, n, em, j: j.slice(i * T, i * T + T) }); for (let i = n; i < (qtd[nome] || 0); i++) b.delete(cx.doc(`${nome}-${i}`)); return espera(b.commit()); },
+    mesclar: (doc, d) => espera(cx.doc(doc).set(d, { merge: true })),
+    sair: async () => { await auth.signOut(); location.reload(); },
+    podeInstalar: () => !!instalar, instalar: async () => { const i = instalar; instalar = null; await i?.prompt(); },
+  };
+  document.body.classList.remove('fora'); ent.remove();
+  const s = document.createElement('script'); s.src = 'app.js?v=1'; document.body.append(s);
+}
+firebase.initializeApp(window.CONFIG);
+const auth = firebase.auth(), fs = firebase.firestore(); auth.languageCode = 'pt-BR'; let aberto = false;
+fs.enablePersistence({ synchronizeTabs: true }).catch(() => {}).then(() => auth.onAuthStateChanged(u => { if (u && !aberto) { aberto = true; abrirApp(auth, fs, u); } else if (!u && aberto) location.reload(); else if (!u) telaEntrar(auth); }));
+}
