@@ -119,12 +119,11 @@ function desenha() {
 document.addEventListener('click', e => { const o = e.target.closest('[data-obra]'), n = e.target.closest('[data-nicho]'); if (o) ficha(o.dataset.obra); if (n) { f.nicho = f.nicho === n.dataset.nicho ? null : n.dataset.nicho; f.q = ''; f.g = ''; f.st = '*'; max = 60; telaAcervo(); } });
 dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 addEventListener('hashchange', () => { desenha(); scrollTo(0, 0); });
-N.ouvir((d, cache) => {
-  if (!d.catalogo && cache && navigator.onLine && !D) return; // espera a nuvem antes de dizer que está vazio
+N.ouvir(d => {
   D = d; obras = []; soltos = [];
   if (d.catalogo) { const r = M.juntar(d.catalogo, d.libib, d.ajustes, d.ligacoes); obras = r.obras; soltos = r.soltos; }
   porCod = new Map(obras.flatMap(o => o.cods.map(c => [c, o])));
   const foco = document.activeElement?.id === 'q', y = scrollY; desenha(); scrollTo(0, y);
   if (foco && $('#q')) { $('#q').focus(); $('#q').setSelectionRange(f.q.length, f.q.length); }
-}, () => { main.innerHTML = '<p class="vazio">Não deu para abrir o catálogo. Confira a internet e recarregue a página.</p>'; });
+}, e => { main.innerHTML = `<p class="vazio">${e?.code === 'permission-denied' ? 'O banco de dados não liberou o acesso ao catálogo.' : 'Não deu para abrir o catálogo. Confira a internet e recarregue a página.'}<br><span class="peq">Código do erro: ${esc(e?.code || 'desconhecido')}</span></p>`; });
 }

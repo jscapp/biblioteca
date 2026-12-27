@@ -24,11 +24,16 @@ function abrirApp(auth, fs, user) {
   const T = 200000; let qtd = {};
   window.Nuvem = {
     email: user.email, apaga,
-    ouvir(ok, erro) { cx.onSnapshot(s => {
+    ouvir(ok, erro) { let pronto = false; const demora = setTimeout(() => erro({ code: 'demora' }), 12000);
+      // Com o catálogo vazio, a confirmação da nuvem só chega como mudança de metadados.
+      cx.onSnapshot({ includeMetadataChanges: true }, s => {
+      if (pronto && !s.docChanges().length) return;
+      if (!pronto && !s.docs.length && s.metadata.fromCache && navigator.onLine) return;
+      pronto = true; clearTimeout(demora);
       const d = Object.fromEntries(s.docs.map(x => [x.id, x.data()])), r = { ajustes: d.ajustes || {}, ligacoes: d.ligacoes || {} };
       for (const n of ['catalogo', 'libib']) { const p = Object.keys(d).filter(k => k.startsWith(n + '-')).map(k => d[k]).sort((a, b) => a.i - b.i); qtd[n] = p.length; if (p.length && p.length === p[0].n) { try { r[n] = JSON.parse(p.map(x => x.j).join('')); r[n + 'Em'] = p[0].em; } catch {} } }
-      ok(r, s.metadata.fromCache);
-    }, erro); },
+      ok(r);
+    }, e => { clearTimeout(demora); erro(e); }); },
     // Um documento guarda até 1 MB, por isso a lista vai em pedaços, todos gravados juntos.
     guardar(nome, obj) { const j = JSON.stringify(obj), n = Math.ceil(j.length / T), b = fs.batch(), em = new Date().toISOString(); for (let i = 0; i < n; i++) b.set(cx.doc(`${nome}-${i}`), { i, n, em, j: j.slice(i * T, i * T + T) }); for (let i = n; i < (qtd[nome] || 0); i++) b.delete(cx.doc(`${nome}-${i}`)); return espera(b.commit()); },
     mesclar: (doc, d) => espera(cx.doc(doc).set(d, { merge: true })),
@@ -36,7 +41,7 @@ function abrirApp(auth, fs, user) {
     podeInstalar: () => !!instalar, instalar: async () => { const i = instalar; instalar = null; await i?.prompt(); },
   };
   document.body.classList.remove('fora'); ent.remove();
-  const s = document.createElement('script'); s.src = 'app.js?v=2'; document.body.append(s);
+  const s = document.createElement('script'); s.src = 'app.js?v=3'; document.body.append(s);
 }
 firebase.initializeApp(window.CONFIG);
 const auth = firebase.auth(), fs = firebase.firestore(); auth.languageCode = 'pt-BR'; let aberto = false;
