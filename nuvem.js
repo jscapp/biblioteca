@@ -7,7 +7,7 @@ addEventListener('beforeinstallprompt', e => { e.preventDefault(); instalar = e;
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
 function telaEntrar(auth, senha = false) {
-  ent.innerHTML = `<h1>Minha biblioteca</h1><p class="mut">${senha ? 'Coloque seu e-mail para receber o link de uma senha nova.' : 'Entre com o mesmo e-mail e senha do Finanças de J.'}</p><form><label>E-mail<input name="email" type="email" autocomplete="username" required></label>${senha ? '' : '<label>Senha<input name="senha" type="password" autocomplete="current-password" required></label>'}<p class="erro" role="alert"></p><button class="b p larg">${senha ? 'Receber link' : 'Entrar'}</button></form><button type="button" class="link">${senha ? 'Voltar para entrar' : 'Esqueci a senha'}</button>`;
+  ent.innerHTML = `<h1>Minha biblioteca</h1>${senha ? '<p class="mut">Coloque seu e-mail para receber o link de uma senha nova.</p>' : ''}<form><label>E-mail<input name="email" type="email" autocomplete="username" required></label>${senha ? '' : '<label>Senha<input name="senha" type="password" autocomplete="current-password" required></label>'}<p class="erro" role="alert"></p><button class="b p larg">${senha ? 'Receber link' : 'Entrar'}</button></form><button type="button" class="link">${senha ? 'Voltar para entrar' : 'Esqueci a senha'}</button>`;
   ent.querySelector('.link').onclick = () => telaEntrar(auth, !senha);
   const f = ent.querySelector('form'), er = f.querySelector('.erro'), bt = f.querySelector('button');
   f.onsubmit = async e => {
@@ -36,7 +36,7 @@ function abrirApp(auth, fs, user) {
     podeInstalar: () => !!instalar, instalar: async () => { const i = instalar; instalar = null; await i?.prompt(); },
   };
   document.body.classList.remove('fora'); ent.remove();
-  const s = document.createElement('script'); s.src = 'app.js?v=1'; document.body.append(s);
+  const s = document.createElement('script'); s.src = 'app.js?v=2'; document.body.append(s);
 }
 firebase.initializeApp(window.CONFIG);
 const auth = firebase.auth(), fs = firebase.firestore(); auth.languageCode = 'pt-BR'; let aberto = false;

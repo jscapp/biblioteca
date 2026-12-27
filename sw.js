@@ -1,5 +1,5 @@
 // Guarda o aplicativo no aparelho para abrir também sem internet. Ao mudar arquivos, aumente o número.
-const V = 'biblioteca-v1', ARQ = ['./', 'index.html', 'app.css?v=1', 'app.js?v=1', 'motor.js?v=1', 'nuvem.js?v=1', 'config.js', 'manifest.webmanifest', 'icone-192.png', 'letra.woff2', 'firebase-app-compat.js', 'firebase-auth-compat.js', 'firebase-firestore-compat.js'];
+const V = 'biblioteca-v2', ARQ = ['./', 'index.html', 'app.css?v=2', 'app.js?v=2', 'motor.js?v=2', 'nuvem.js?v=2', 'config.js', 'manifest.webmanifest', 'icone-192.png', 'letra.woff2', 'firebase-app-compat.js', 'firebase-auth-compat.js', 'firebase-firestore-compat.js'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(ARQ)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('biblioteca-') && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
