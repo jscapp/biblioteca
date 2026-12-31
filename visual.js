@@ -1,5 +1,7 @@
 // Cores do aplicativo. A escolha fica na nuvem e uma cópia fica no aparelho, para já abrir com a cor certa.
 (function () {
+// Endereço antigo leva para o novo.
+if (/(^|\.)poupalume\.com\.br$|^jscapp\.github\.io$/.test(location.hostname)) return location.replace('https://acervo-jsc.pages.dev/' + location.hash);
 const LS = 'biblioteca-visual', PAD = { base: '#123c34', luz: '#f2b632', modo: 'auto' };
 const TEMAS = [['Verde', '#123c34', '#f2b632'], ['Azul', '#173a6b', '#ffb454'], ['Petróleo', '#0c4253', '#ffd166'], ['Vinho', '#5c1a2b', '#f0bf7a'], ['Violeta', '#3a2868', '#ff9f7a'], ['Café', '#4a2f1c', '#7fd1c7'], ['Grafite', '#333333', '#8ec5ff']];
 const hex = s => /^#[0-9a-f]{6}$/i.test(s);

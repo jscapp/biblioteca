@@ -2,12 +2,13 @@
 {
 const ent = document.querySelector('#entrada');
 const ERROS = { 'auth/invalid-credential': 'E-mail ou senha errados.', 'auth/wrong-password': 'E-mail ou senha errados.', 'auth/user-not-found': 'E-mail ou senha errados.', 'auth/invalid-email': 'Confira o e-mail.', 'auth/too-many-requests': 'Muitas tentativas. Espere alguns minutos.', 'auth/network-request-failed': 'Sem internet. Conecte e tente de novo.' };
+const LOGO = `<svg class="logo" viewBox="0 0 96 96" aria-hidden="true"><rect class="l0" width="96" height="96" rx="22"/><rect class="l1" x="19" y="31" width="12" height="39" rx="2"/><rect class="l2" x="33" y="22" width="11" height="48" rx="2"/><rect class="l1" x="46" y="35" width="10" height="35" rx="2"/><rect class="l2" x="66" y="29" width="11" height="42" rx="2" transform="rotate(-12 71 70)"/><path class="l0" d="M22 38h6v3h-6zM36 30h5v3h-5zM36 59h5v3h-5zM49 42h4v3h-4z"/><rect class="l2" x="15" y="71" width="66" height="5" rx="2.5"/></svg>`;
 let instalar = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); instalar = e; });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
 function telaEntrar(auth, senha = false) {
-  ent.innerHTML = `<h1>Minha biblioteca</h1>${senha ? '<p class="mut">Coloque seu e-mail para receber o link de uma senha nova.</p>' : ''}<form><label>E-mail<input name="email" type="email" autocomplete="username" required></label>${senha ? '' : '<label>Senha<input name="senha" type="password" autocomplete="current-password" required></label>'}<p class="erro" role="alert"></p><button class="b p larg">${senha ? 'Receber link' : 'Entrar'}</button></form><button type="button" class="link">${senha ? 'Voltar para entrar' : 'Esqueci a senha'}</button>`;
+  ent.innerHTML = `${LOGO}<h1>Minha biblioteca</h1>${senha ? '<p class="mut">Coloque seu e-mail para receber o link de uma senha nova.</p>' : ''}<form><label>E-mail<input name="email" type="email" autocomplete="username" required></label>${senha ? '' : '<label>Senha<input name="senha" type="password" autocomplete="current-password" required></label>'}<p class="erro" role="alert"></p><button class="b p larg">${senha ? 'Receber link' : 'Entrar'}</button></form><button type="button" class="link">${senha ? 'Voltar para entrar' : 'Esqueci a senha'}</button>`;
   ent.querySelector('.link').onclick = () => telaEntrar(auth, !senha);
   const f = ent.querySelector('form'), er = f.querySelector('.erro'), bt = f.querySelector('button');
   f.onsubmit = async e => {
@@ -41,7 +42,7 @@ function abrirApp(auth, fs, user) {
     podeInstalar: () => !!instalar, instalar: async () => { const i = instalar; instalar = null; await i?.prompt(); },
   };
   document.body.classList.remove('fora'); ent.remove();
-  const s = document.createElement('script'); s.src = 'app.js?v=6'; document.body.append(s);
+  const s = document.createElement('script'); s.src = 'app.js?v=7'; document.body.append(s);
 }
 firebase.initializeApp(window.CONFIG);
 const auth = firebase.auth(), fs = firebase.firestore(); auth.languageCode = 'pt-BR'; let aberto = false;
