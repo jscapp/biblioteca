@@ -1,4 +1,4 @@
-// Login (o mesmo do Finanças de J) e gravação na nuvem. O catálogo fica em usuarios/<você>/biblioteca.
+// Login e gravação na nuvem. O catálogo fica em usuarios/<você>/biblioteca.
 {
 const ent = document.querySelector('#entrada');
 const ERROS = { 'auth/invalid-credential': 'E-mail ou senha errados.', 'auth/wrong-password': 'E-mail ou senha errados.', 'auth/user-not-found': 'E-mail ou senha errados.', 'auth/invalid-email': 'Confira o e-mail.', 'auth/too-many-requests': 'Muitas tentativas. Espere alguns minutos.', 'auth/network-request-failed': 'Sem internet. Conecte e tente de novo.' };
@@ -41,7 +41,7 @@ function abrirApp(auth, fs, user) {
     podeInstalar: () => !!instalar, instalar: async () => { const i = instalar; instalar = null; await i?.prompt(); },
   };
   document.body.classList.remove('fora'); ent.remove();
-  const s = document.createElement('script'); s.src = 'app.js?v=4'; document.body.append(s);
+  const s = document.createElement('script'); s.src = 'app.js?v=5'; document.body.append(s);
 }
 firebase.initializeApp(window.CONFIG);
 const auth = firebase.auth(), fs = firebase.firestore(); auth.languageCode = 'pt-BR'; let aberto = false;

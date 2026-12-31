@@ -1,10 +1,10 @@
-// Endereço do banco de dados do aplicativo (Firebase).
+// Endereço do banco de dados só da biblioteca (Firebase minha-biblioteca).
 // Estes códigos não são senha: quem protege os dados é o login e as regras do arquivo firestore.rules.
 window.CONFIG = {
-  apiKey: 'AIzaSyAVosN49ZsFZuiZWZsOJlWQhIBget8JfDU',
-  authDomain: 'minhas-financas-6e529.firebaseapp.com',
-  projectId: 'minhas-financas-6e529',
-  storageBucket: 'minhas-financas-6e529.firebasestorage.app',
-  messagingSenderId: '248523262999',
-  appId: '1:248523262999:web:4b02d415043d08bd97a052',
+  apiKey: 'AIzaSyDgqB5JA_5PDIIYAesfaPGqNEowaJJlbqs',
+  authDomain: 'minha-biblioteca-2806c.firebaseapp.com',
+  projectId: 'minha-biblioteca-2806c',
+  storageBucket: 'minha-biblioteca-2806c.firebasestorage.app',
+  messagingSenderId: '957837331859',
+  appId: '1:957837331859:web:8a46ff86e0aadfda06ec66',
 };
