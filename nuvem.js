@@ -41,7 +41,7 @@ function abrirApp(auth, fs, user) {
     podeInstalar: () => !!instalar, instalar: async () => { const i = instalar; instalar = null; await i?.prompt(); },
   };
   document.body.classList.remove('fora'); ent.remove();
-  const s = document.createElement('script'); s.src = 'app.js?v=5'; document.body.append(s);
+  const s = document.createElement('script'); s.src = 'app.js?v=6'; document.body.append(s);
 }
 firebase.initializeApp(window.CONFIG);
 const auth = firebase.auth(), fs = firebase.firestore(); auth.languageCode = 'pt-BR'; let aberto = false;
